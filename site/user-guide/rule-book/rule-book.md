@@ -6,6 +6,8 @@ permalink: /user-guide/rule-book
 
 ## ***TripleA  Rule Book***
 
+[Français](rule-book-fr)
+
 __The World’s Foremost Open-Source Grand Strategy Game__
 
 ![title-page-logo](./rule-book/images/title-page-logo.png)

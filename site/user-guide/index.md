@@ -12,6 +12,7 @@ permalink: /user-guide/
 
 ## Game Rules
 * [TripleA Game Rules Manual](rule-book)
+* [Livret de règles de TripleA (Français)](rule-book-fr)
 * [Tactical Handbook](tactical-handbook)
 
 ## User Conduct Rules
