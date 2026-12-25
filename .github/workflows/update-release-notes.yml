@@ -1,0 +1,35 @@
+name: Update Release Notes
+
+on:
+  schedule:
+    # GitHub often starts this hours late; each run catches up on everything missed.
+    - cron: "30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  update-tally:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Update the tally
+        run: python3 cicd/release-tally/update_tally.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Commit and push if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add site/_data/release_tally.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Bot: update release notes"
+            git push origin HEAD:${{ github.event.repository.default_branch }}
+          else
+            echo "No changes to commit."
+          fi

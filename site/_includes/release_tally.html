@@ -1,0 +1,30 @@
+{%- comment -%} Renders _data/release_tally.json, written by cicd/release-tally/update_tally.py. {%- endcomment -%}
+{%- for month in site.data.release_tally %}
+<section>
+<h2 id="{{ month.month }}">{{ month.name }}</h2>
+{%- for section in month.sections %}
+{%- if section.folded %}
+<details>
+<summary>{{ section.name }} ({{ section.count }})</summary>
+{%- for group in section.groups %}
+<h4>{{ group.heading | escape }}</h4>
+<ul>
+{%- for change in group.changes %}
+<li>{{ change.title | escape }} (<a href="https://github.com/triplea-game/triplea/pull/{{ change.number }}">#{{ change.number }}</a>)</li>
+{%- endfor %}
+</ul>
+{%- endfor %}
+</details>
+{%- else %}
+<h3>{{ section.name }}</h3>
+<ul>
+{%- for group in section.groups %}
+{%- for change in group.changes %}
+<li>{% if group.heading != "Other" %}<strong>{{ group.heading | escape }}:</strong> {% endif %}{{ change.title | escape }} (<a href="https://github.com/triplea-game/triplea/pull/{{ change.number }}">#{{ change.number }}</a>)</li>
+{%- endfor %}
+{%- endfor %}
+</ul>
+{%- endif %}
+{%- endfor %}
+</section>
+{%- endfor %}

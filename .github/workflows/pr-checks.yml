@@ -27,8 +27,8 @@ jobs:
         run: uv tool install pre-commit
 
       - uses: pre-commit/action@v3.0.1
-  test-map-splitter:
-    name: Test map splitter
+  test-scripts:
+    name: Test scripts
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -41,6 +41,9 @@ jobs:
 
       - name: Run map splitter tests
         run: cd cicd/update-maps && just test
+
+      - name: Run release tally tests
+        run: cd cicd/release-tally && just test
 
   jekyll-build:
     name: Jekyll Build

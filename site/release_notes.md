@@ -8,6 +8,12 @@ permalink: /release_notes/
 
 ## Versions
 
+Every change is released as soon as it is merged, so the latest version has
+everything listed here.
+
+{% for month in site.data.release_tally -%}
+- [{{ month.name }}](#{{ month.month }})
+{% endfor -%}
 - [2026-06.16.15640 — June 13, 2026](#v27)
 - [2.5.22285 — Nov 1, 2020](#v25)
 - [2.4.22192 — Oct 29, 2020](#v24)
@@ -21,6 +27,8 @@ permalink: /release_notes/
 - [1.x and older](#v1x)
 
 ---
+
+{% include release_tally.html %}
 
 <a id="v27"></a>
 ## [2026-06.16.15640] — June 13, 2026

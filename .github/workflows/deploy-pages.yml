@@ -5,10 +5,10 @@ on:
     branches:
       - main
   workflow_dispatch:
-  # Map-sync pushes use GITHUB_TOKEN, which never fires `push` workflows,
-  # so deploy after a successful sync run instead.
+  # The pushes of these workflows use GITHUB_TOKEN, which never fires `push`
+  # workflows, so deploy after a successful run instead.
   workflow_run:
-    workflows: ["Update Map Pages"]
+    workflows: ["Update Map Pages", "Update Release Notes"]
     types: [completed]
 
 permissions:
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   build:
     # On workflow_run, github.sha is the current tip of main; if it still equals
-    # the commit the sync started from, the sync pushed nothing and the site
+    # the commit the run started from, the run pushed nothing and the site
     # is already current.
     if: >-
       github.event_name != 'workflow_run' ||
