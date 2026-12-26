@@ -1,0 +1,7 @@
+# Tests for the release notes tooling (update_tally.py).
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# Run the update_tally pytest suite.
+test:
+    uv run --with pytest pytest test_update_tally.py -v
