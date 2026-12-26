@@ -41,6 +41,9 @@ AREA_PRIORITY = [
     "Battle Calc", "AI", "Maps", "Saves & History", "Network & Lobby", "Game Rules", "UI",
 ]
 
+# The labels that decide where a PR is listed.
+SORTING_LABELS = {*HEADINGS, "Feature", "Fix", "Performance", "Internal", "Highlight"}
+
 TITLE_PREFIX = re.compile(
     r"(feat|feature|fix|perf|refactor|test|docs|style|build|ci|task|chore)\s*(\([^)]*\))?!?\s*[:/]\s*",
     re.IGNORECASE,
@@ -82,11 +85,12 @@ def build_month(month: str, prs: list) -> dict:
     Sorts a month's PRs ('number', 'title', 'labels', newest first) into the
     sections shown on the page. Leaves out internal changes and empty sections.
     """
-    unlabeled = [pr for pr in prs if not pr["labels"]]
-    # A few PRs rightly have no labels, and early in a month they can be the majority.
+    # Dependabot sets labels of its own, so having any label doesn't mean the labeler was here.
+    unlabeled = [pr for pr in prs if not pr["labels"] & SORTING_LABELS]
+    # The labeler leaves a few PRs without them, and early in a month those can be the majority.
     if len(unlabeled) > max(5, len(prs) / 2):
         raise UnlabeledError(
-            f"{len(unlabeled)} of {len(prs)} PRs merged in {month} have no labels; "
+            f"{len(unlabeled)} of {len(prs)} PRs merged in {month} have no type or area label; "
             f"run the 'Label PRs' workflow in {GAME_REPO} first"
         )
 
@@ -143,44 +147,32 @@ def merge_months(existing: list, updated: list) -> list:
 
 
 def fetch_merged_prs(month: str) -> list:
-    query = """query($search: String!, $after: String) {
-      search(type: ISSUE, query: $search, first: 100, after: $after) {
-        issueCount
-        pageInfo { hasNextPage endCursor }
-        nodes { ... on PullRequest {
-          number title mergedAt labels(first: 100) { nodes { name } }
-        } }
-      }
-    }"""
     first = datetime.date.fromisoformat(f"{month}-01")
     next_month = (first + datetime.timedelta(days=31)).replace(day=1)
     start = max(f"{first}T00:00:00Z", TALLY_START)
     end = f"{next_month - datetime.timedelta(days=1)}T23:59:59Z"
-    search = f"repo:{GAME_REPO} is:pr is:merged base:main merged:{start}..{end}"
-    nodes = []
-    after = []
-    while True:
-        response = subprocess.run(
-            ["gh", "api", "graphql", "-f", f"query={query}", "-f", f"search={search}", *after],
-            check=True,
-            stdout=subprocess.PIPE,
-        )
-        result = json.loads(response.stdout)["data"]["search"]
-        # GitHub never returns more than 1000 results, and doesn't say so.
-        if result["issueCount"] > 1000:
-            raise RuntimeError(f"{month} has {result['issueCount']} PRs, more than a search returns")
-        nodes += result["nodes"]
-        if not result["pageInfo"]["hasNextPage"]:
-            break
-        after = ["-f", f"after={result['pageInfo']['endCursor']}"]
-    nodes.sort(key=lambda pr: pr["mergedAt"], reverse=True)
+    # GitHub never returns more than 1000 search results, and doesn't say so.
+    limit = 1000
+    response = subprocess.run(
+        [
+            "gh", "pr", "list", "--repo", GAME_REPO, "--state", "merged", "--base", "main",
+            "--search", f"merged:{start}..{end}", "--limit", str(limit),
+            "--json", "number,title,mergedAt,labels",
+        ],
+        check=True,
+        stdout=subprocess.PIPE,
+    )
+    prs = json.loads(response.stdout)
+    if len(prs) >= limit:
+        raise RuntimeError(f"{month} has {limit} or more PRs, and a search returns no more")
+    prs.sort(key=lambda pr: pr["mergedAt"], reverse=True)
     return [
         {
             "number": pr["number"],
             "title": pr["title"],
-            "labels": {label["name"] for label in pr["labels"]["nodes"]},
+            "labels": {label["name"] for label in pr["labels"]},
         }
-        for pr in nodes
+        for pr in prs
     ]
 
 
