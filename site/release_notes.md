@@ -8,8 +8,8 @@ permalink: /release_notes/
 
 ## Versions
 
-Every change is released as soon as it is merged, so the latest version has
-everything listed here.
+Changes are released once a day, so the newest ones listed here may not be in
+the latest version yet.
 
 {% for month in site.data.release_tally -%}
 - [{{ month.name }}](#{{ month.month }})
