@@ -71,6 +71,12 @@ def test_refuses_a_month_that_is_mostly_unlabeled():
         build_month("2026-12", prs)
 
 
+def test_refuses_a_month_that_only_dependabot_has_labeled():
+    prs = [{"number": n, "title": "Bump a", "labels": {"dependencies", "java"}} for n in range(6)]
+    with pytest.raises(UnlabeledError, match="6 of 6"):
+        build_month("2026-08", prs)
+
+
 def test_accepts_a_month_that_starts_with_a_few_unlabeled_prs():
     prs = [{"number": n, "title": "Update servers.yml", "labels": set()} for n in range(5)]
     assert build_month("2026-12", prs)["sections"][0]["count"] == 5
